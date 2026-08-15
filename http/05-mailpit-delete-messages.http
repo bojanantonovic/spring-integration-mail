@@ -1,2 +1,2 @@
-### MailPit: alle Nachrichten loeschen (vor einem neuen Testlauf)
+### MailPit: delete all messages (before a new test run)
 DELETE {{mailpit}}/api/v1/messages
