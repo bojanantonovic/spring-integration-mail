@@ -1,0 +1,9 @@
+### Ungueltige E-Mail-Adresse + leerer Subject -> 400 Bad Request
+POST {{host}}/api/messages
+Content-Type: application/json
+
+{
+  "to": "not-an-email",
+  "subject": "",
+  "body": "Testbody"
+}

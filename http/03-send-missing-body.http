@@ -1,0 +1,8 @@
+### Fehlendes Pflichtfeld (body) -> 400 Bad Request
+POST {{host}}/api/messages
+Content-Type: application/json
+
+{
+  "to": "bojan@antonovic.ch",
+  "subject": "Ohne Body"
+}

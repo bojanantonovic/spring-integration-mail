@@ -1,0 +1,10 @@
+### Voraussetzungen: docker compose up -d, ./mvnw spring-boot:run
+### Gueltige Nachricht senden -> 202 Accepted, Mail wird ueber MailPit verschickt
+POST {{host}}/api/messages
+Content-Type: application/json
+
+{
+  "to": "bojan@antonovic.ch",
+  "subject": "Hallo von Spring Integration",
+  "body": "Das ist eine Testnachricht ueber MailPit."
+}

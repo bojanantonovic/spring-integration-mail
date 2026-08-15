@@ -1,0 +1,2 @@
+### MailPit: alle empfangenen Nachrichten auflisten (zur Verifikation)
+GET {{mailpit}}/api/v1/messages
