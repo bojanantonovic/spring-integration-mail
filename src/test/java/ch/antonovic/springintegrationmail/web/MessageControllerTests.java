@@ -1,21 +1,23 @@
 package ch.antonovic.springintegrationmail.web;
 
 import ch.antonovic.springintegrationmail.mail.MailRequest;
+import com.icegreen.greenmail.junit5.GreenMailExtension;
+import com.icegreen.greenmail.util.GreenMailUtil;
+import com.icegreen.greenmail.util.ServerSetupTest;
+import jakarta.mail.internet.MimeMessage;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
+import org.junit.jupiter.api.extension.RegisterExtension;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
-import org.springframework.mail.SimpleMailMessage;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.context.DynamicPropertyRegistry;
+import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
-import static org.mockito.Mockito.verify;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -23,14 +25,20 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @AutoConfigureMockMvc
 class MessageControllerTests {
 
+	@RegisterExtension
+	static GreenMailExtension greenMail = new GreenMailExtension(ServerSetupTest.SMTP);
+
+	@DynamicPropertySource
+	static void mailProperties(DynamicPropertyRegistry registry) {
+		registry.add("spring.mail.host", () -> "localhost");
+		registry.add("spring.mail.port", () -> ServerSetupTest.SMTP.getPort());
+	}
+
 	@Autowired
 	private MockMvc mockMvc;
 
 	@Autowired
 	private ObjectMapper objectMapper;
-
-	@MockitoBean
-	private JavaMailSender mailSender;
 
 	@Test
 	void givenValidRequest_whenMessageIsPosted_thenMailIsForwarded() throws Exception {
@@ -45,13 +53,13 @@ class MessageControllerTests {
 		// then
 		result.andExpect(status().isAccepted());
 
-		ArgumentCaptor<SimpleMailMessage> captor = ArgumentCaptor.forClass(SimpleMailMessage.class);
-		verify(mailSender).send(captor.capture());
+		MimeMessage[] received = greenMail.getReceivedMessages();
+		assertThat(received).hasSize(1);
 
-		SimpleMailMessage sent = captor.getValue();
-		assertThat(sent.getTo()).containsExactly("recipient@example.com");
+		MimeMessage sent = received[0];
+		assertThat(sent.getAllRecipients()).extracting(Object::toString).containsExactly("recipient@example.com");
 		assertThat(sent.getSubject()).isEqualTo("Subject");
-		assertThat(sent.getText()).isEqualTo("Body");
+		assertThat(GreenMailUtil.getBody(sent)).isEqualTo("Body");
 	}
 
 	@Test
@@ -66,6 +74,7 @@ class MessageControllerTests {
 
 		// then
 		result.andExpect(status().isBadRequest());
+		assertThat(greenMail.getReceivedMessages()).isEmpty();
 	}
 
 }
