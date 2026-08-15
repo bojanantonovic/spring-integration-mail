@@ -1,2 +1,2 @@
-### MailPit: alle empfangenen Nachrichten auflisten (zur Verifikation)
+### MailPit: list all received messages (for verification)
 GET {{mailpit}}/api/v1/messages

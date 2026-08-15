@@ -1,4 +1,4 @@
-### Ungueltige E-Mail-Adresse + leerer Subject -> 400 Bad Request
+### Invalid email address + blank subject -> 400 Bad Request
 POST {{host}}/api/messages
 Content-Type: application/json
 

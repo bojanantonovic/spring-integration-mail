@@ -3,6 +3,7 @@ package ch.antonovic.springintegrationmail.web;
 import ch.antonovic.springintegrationmail.mail.MailGateway;
 import ch.antonovic.springintegrationmail.mail.MailRequest;
 import jakarta.validation.Valid;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
@@ -12,13 +13,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 @RestController
 @RequestMapping("/api/messages")
+@RequiredArgsConstructor
 public class MessageController {
 
 	private final MailGateway mailGateway;
-
-	public MessageController(MailGateway mailGateway) {
-		this.mailGateway = mailGateway;
-	}
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.ACCEPTED)
