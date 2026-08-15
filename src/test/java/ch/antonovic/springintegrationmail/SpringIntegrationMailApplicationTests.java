@@ -7,7 +7,7 @@ import org.springframework.boot.test.context.SpringBootTest;
 class SpringIntegrationMailApplicationTests {
 
 	@Test
-	void contextLoads() {
+	void whenContextLoads_thenNoExceptionIsThrown() {
 	}
 
 }

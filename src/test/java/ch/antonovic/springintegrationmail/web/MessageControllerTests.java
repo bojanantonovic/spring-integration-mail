@@ -11,6 +11,7 @@ import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
 import tools.jackson.databind.ObjectMapper;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -32,13 +33,17 @@ class MessageControllerTests {
 	private JavaMailSender mailSender;
 
 	@Test
-	void forwardsReceivedMessageAsMail() throws Exception {
+	void givenValidRequest_whenMessageIsPosted_thenMailIsForwarded() throws Exception {
+		// given
 		MailRequest request = new MailRequest("recipient@example.com", "Subject", "Body");
 
-		mockMvc.perform(post("/api/messages")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(request)))
-				.andExpect(status().isAccepted());
+		// when
+		ResultActions result = mockMvc.perform(post("/api/messages")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(request)));
+
+		// then
+		result.andExpect(status().isAccepted());
 
 		ArgumentCaptor<SimpleMailMessage> captor = ArgumentCaptor.forClass(SimpleMailMessage.class);
 		verify(mailSender).send(captor.capture());
@@ -50,13 +55,17 @@ class MessageControllerTests {
 	}
 
 	@Test
-	void rejectsInvalidRequest() throws Exception {
+	void givenInvalidRequest_whenMessageIsPosted_thenBadRequestIsReturned() throws Exception {
+		// given
 		MailRequest request = new MailRequest("not-an-email", "", "Body");
 
-		mockMvc.perform(post("/api/messages")
-						.contentType(MediaType.APPLICATION_JSON)
-						.content(objectMapper.writeValueAsString(request)))
-				.andExpect(status().isBadRequest());
+		// when
+		ResultActions result = mockMvc.perform(post("/api/messages")
+				.contentType(MediaType.APPLICATION_JSON)
+				.content(objectMapper.writeValueAsString(request)));
+
+		// then
+		result.andExpect(status().isBadRequest());
 	}
 
 }
